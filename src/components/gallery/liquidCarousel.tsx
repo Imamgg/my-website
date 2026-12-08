@@ -239,10 +239,10 @@ const LiquidCarousel = ({ items }: LiquidCarouselProps) => {
 
         {activeItem && (
           <div className="mx-auto mt-4 max-w-xl px-6 text-center">
-            <p className="text-[15px] font-medium text-foreground line-clamp-1">
+            <p className="hidden md:block text-[15px] font-medium text-foreground line-clamp-1">
               {activeItem.title}
             </p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="text-[15px] font-medium text-foreground/85 md:mt-0.5 md:text-sm md:font-normal md:text-muted-foreground line-clamp-1">
               {activeItem.subtitle}
             </p>
             <p className="mt-2 text-xs font-mono tabular-nums text-muted-foreground/70">
@@ -287,10 +287,10 @@ const LiquidCarousel = ({ items }: LiquidCarouselProps) => {
             key={activeItem.id}
             className="gallery-caption-enter"
           >
-            <p className="text-[15px] font-medium leading-[1.35] text-foreground line-clamp-1">
+            <p className="hidden md:block text-[15px] font-medium leading-[1.35] text-foreground line-clamp-1">
               {activeItem.title}
             </p>
-            <p className="mt-0.5 text-[14px] font-normal text-foreground/60 line-clamp-1">
+            <p className="text-[15px] font-medium leading-[1.35] text-foreground/85 md:mt-0.5 md:text-[14px] md:font-normal md:text-foreground/60 line-clamp-1">
               {activeItem.subtitle}
             </p>
           </div>
