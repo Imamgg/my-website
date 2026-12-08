@@ -7,9 +7,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { certificates, Certificate } from "@/data/certificates";
-import { motion, AnimatePresence } from "motion/react";
-import SpotlightCard from "../ui/SpotlightCard";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -17,8 +23,9 @@ if (typeof window !== "undefined") {
 
 export default function CertificateGrid() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<Certificate | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const selected: Certificate | null =
+    selectedIndex !== null ? certificates[selectedIndex] ?? null : null;
 
   useEffect(() => {
     if (!containerRef.current || prefersReducedMotion()) return;
@@ -36,11 +43,11 @@ export default function CertificateGrid() {
             scale: 1,
             duration: 0.6,
             ease: "power3.out",
-            delay: i * 0.08,
+            delay: i * 0.06,
             scrollTrigger: {
               trigger: card,
               start: "top 90%",
-              toggleActions: "play none none reverse",
+              once: true,
             },
           }
         );
@@ -51,32 +58,19 @@ export default function CertificateGrid() {
   }, []);
 
   useEffect(() => {
-    if (selected) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selected]);
-
-  useEffect(() => {
-    if (selectedIndex < 0) return;
+    if (selectedIndex === null) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelected(null);
-        setSelectedIndex(-1);
-      } else if (e.key === "ArrowRight") {
-        const nextIndex = (selectedIndex + 1) % certificates.length;
-        setSelected(certificates[nextIndex]);
-        setSelectedIndex(nextIndex);
+      if (e.key === "ArrowRight") {
+        setSelectedIndex((prev) =>
+          prev === null ? null : (prev + 1) % certificates.length
+        );
       } else if (e.key === "ArrowLeft") {
-        const prevIndex =
-          (selectedIndex - 1 + certificates.length) % certificates.length;
-        setSelected(certificates[prevIndex]);
-        setSelectedIndex(prevIndex);
+        setSelectedIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + certificates.length) % certificates.length
+        );
       }
     };
 
@@ -84,190 +78,154 @@ export default function CertificateGrid() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedIndex]);
 
-  const openLightbox = (cert: Certificate, index: number) => {
-    setSelected(cert);
-    setSelectedIndex(index);
-  };
-
-  const closeLightbox = () => {
-    setSelected(null);
-    setSelectedIndex(-1);
-  };
-
-  const goNext = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const nextIndex = (selectedIndex + 1) % certificates.length;
-    setSelected(certificates[nextIndex]);
-    setSelectedIndex(nextIndex);
-  };
-
-  const goPrev = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const prevIndex =
-      (selectedIndex - 1 + certificates.length) % certificates.length;
-    setSelected(certificates[prevIndex]);
-    setSelectedIndex(prevIndex);
-  };
-
   return (
     <>
       <div
         ref={containerRef}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
         {certificates.map((cert, i) => (
-          <div
+          <GlassCard
             key={cert.image}
-            className="cert-card"
+            className="cert-card h-full rounded-[24px] p-0 transition-transform duration-300 hover:-translate-y-1 group"
           >
-            <SpotlightCard
-              className="cursor-pointer h-full"
-              spotlightColor="color-mix(in oklch, var(--brand) 15%, transparent)"
+            <button
+              type="button"
+              onClick={() => setSelectedIndex(i)}
+              className="flex h-full w-full flex-col text-left cursor-pointer"
+              aria-label={`Inspect certificate: ${cert.title}`}
             >
-              <div
-                className="h-full rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm overflow-hidden transition-all duration-300 hover:border-brand/50 hover:shadow-xl hover:shadow-brand/5 dark:hover:shadow-brand/10 group"
-                onClick={() => openLightbox(cert, i)}
-              >
-                {/* Image */}
-                <div className="relative h-44 overflow-hidden bg-muted">
-                  <Image
-                    src={cert.image}
-                    alt={cert.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    priority={i < 3}
-                  />
-                </div>
+              {/* Image */}
+              <div className="relative h-44 w-full overflow-hidden rounded-t-[24px] bg-muted">
+                <Image
+                  src={cert.image}
+                  alt={cert.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  priority={i < 3}
+                />
+              </div>
 
-                <div className="p-4">
-                  <h3 className="text-sm font-semibold text-foreground leading-snug mb-2 group-hover:text-brand transition-colors duration-300 line-clamp-2">
-                    {cert.title}
-                  </h3>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-muted-foreground truncate">
-                      {cert.issuer}
-                    </p>
-                    {cert.date && (
-                      <span className="text-[11px] font-mono text-muted-foreground shrink-0 bg-muted px-2 py-0.5 rounded-md">
-                        {cert.date}
-                      </span>
-                    )}
-                  </div>
+              <div className="p-4 flex flex-1 flex-col">
+                <h3 className="text-sm font-semibold leading-snug mb-2 group-hover:text-brand transition-colors duration-300 line-clamp-2">
+                  {cert.title}
+                </h3>
+                <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+                  <p className="text-xs opacity-70 truncate">{cert.issuer}</p>
+                  {cert.date && (
+                    <span className="text-[11px] font-mono opacity-75 shrink-0 bg-current/[0.06] px-2 py-0.5 rounded-full">
+                      {cert.date}
+                    </span>
+                  )}
                 </div>
               </div>
-            </SpotlightCard>
-          </div>
+            </button>
+          </GlassCard>
         ))}
       </div>
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
-            onClick={closeLightbox}
-          >
-            {/* Navigation arrows */}
-            <button
-              onClick={goPrev}
-              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 backdrop-blur-sm"
-              aria-label="Previous certificate"
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              onClick={goNext}
-              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 backdrop-blur-sm"
-              aria-label="Next certificate"
-            >
-              <ChevronRight size={20} />
-            </button>
 
-            {/* Counter */}
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-sm font-mono text-white/60">
-              {String(selectedIndex + 1).padStart(2, "0")} /{" "}
-              {String(certificates.length).padStart(2, "0")}
-            </div>
+      {/* Liquid Glass Certificate Lightbox Dialog */}
+      <GlassDialog
+        open={selected !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedIndex(null);
+        }}
+      >
+        <GlassDialogContent className="w-[min(56rem,calc(100%-2rem))] p-0 rounded-[32px]">
+          {selected && selectedIndex !== null && (
+            <div className="flex flex-col">
+              {/* Top Bar */}
+              <div className="flex items-center justify-between gap-4 border-b border-current/10 px-5 py-3.5">
+                <span className="text-xs font-mono tracking-widest opacity-65">
+                  {String(selectedIndex + 1).padStart(2, "0")} /{" "}
+                  {String(certificates.length).padStart(2, "0")}
+                </span>
 
-            <motion.div
-              key={selected.image}
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="relative max-w-4xl w-full rounded-2xl overflow-hidden bg-card shadow-2xl shadow-black/40"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Close button */}
-              <button
-                onClick={closeLightbox}
-                className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-colors"
-                aria-label="Close"
-              >
-                <X size={16} />
-              </button>
+                <div className="flex items-center gap-2">
+                  <GlassButton
+                    material="clear"
+                    size="sm"
+                    pull={false}
+                    className="size-9 p-0 rounded-full"
+                    aria-label="Previous certificate"
+                    onClick={() =>
+                      setSelectedIndex(
+                        (selectedIndex - 1 + certificates.length) %
+                          certificates.length
+                      )
+                    }
+                  >
+                    <ChevronLeft size={17} />
+                  </GlassButton>
+                  <GlassButton
+                    material="clear"
+                    size="sm"
+                    pull={false}
+                    className="size-9 p-0 rounded-full"
+                    aria-label="Next certificate"
+                    onClick={() =>
+                      setSelectedIndex((selectedIndex + 1) % certificates.length)
+                    }
+                  >
+                    <ChevronRight size={17} />
+                  </GlassButton>
+                  <GlassDialogClose
+                    aria-label="Close certificate preview"
+                    className="h-9 w-9 p-0"
+                  >
+                    <X size={16} />
+                  </GlassDialogClose>
+                </div>
+              </div>
 
               {/* Image */}
-              <div className="relative w-full aspect-[16/10] bg-muted">
+              <div className="relative w-full aspect-[16/10] bg-black/5 dark:bg-white/5">
                 <Image
                   src={selected.image}
                   alt={selected.title}
                   fill
                   sizes="(max-width: 768px) 100vw, 900px"
-                  className="object-contain"
+                  className="object-contain p-3 sm:p-5"
                   priority
                 />
               </div>
 
-              {/* Info bar */}
-              <div className="p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-border">
+              {/* Info Footer */}
+              <div className="p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-current/10">
                 <div className="min-w-0">
-                  <h3 className="text-base md:text-lg font-semibold text-foreground leading-snug">
+                  <GlassDialogTitle className="text-base md:text-lg font-semibold leading-snug">
                     {selected.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1">
+                  </GlassDialogTitle>
+                  <GlassDialogDescription className="mt-1 text-sm opacity-70">
                     {selected.issuer}
                     {selected.date && ` · ${selected.date}`}
-                  </p>
+                  </GlassDialogDescription>
                 </div>
+
                 {selected.credential && (
-                  <Link
-                    href={selected.credential}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-300 shrink-0"
+                  <GlassButton
+                    asChild
+                    material="tinted"
+                    size="md"
+                    className="bg-brand text-white shrink-0"
+                    icon={<ExternalLink />}
+                    iconPosition="start"
                   >
-                    <ExternalLink size={14} />
-                    Verify
-                  </Link>
+                    <Link
+                      href={selected.credential}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Verify
+                    </Link>
+                  </GlassButton>
                 )}
               </div>
-            </motion.div>
-
-            {/* Keyboard hint */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 text-xs text-white/40">
-              <span className="hidden md:flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-white/50 text-[10px] font-mono">
-                  ←
-                </kbd>
-                <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-white/50 text-[10px] font-mono">
-                  →
-                </kbd>
-                Navigate
-              </span>
-              <span className="hidden md:flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-white/50 text-[10px] font-mono">
-                  Esc
-                </kbd>
-                Close
-              </span>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </GlassDialogContent>
+      </GlassDialog>
     </>
   );
 }

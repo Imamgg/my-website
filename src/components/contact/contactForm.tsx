@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Send, User, Mail, MessageCircle, Loader2 } from "lucide-react";
+import { Send, User, Mail, MessageCircle } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { toast } from "sonner";
+import { GlassActionButton, GlassCard } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 
 interface FormData {
   name: string;
@@ -24,18 +26,15 @@ const ContactForm = ({ onSubmit }: ContactFormProps) => {
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   useEffect(() => {
-    emailjs.init(process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!);
+    if (process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY) {
+      emailjs.init(process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY);
+    }
   }, []);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
+  const updateField = (name: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
-
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
@@ -59,10 +58,10 @@ const ContactForm = ({ onSubmit }: ContactFormProps) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
+  const sendEmailAction = async () => {
+    if (!validateForm()) {
+      throw new Error("Validation failed");
+    }
 
     setIsSubmitting(true);
 
@@ -90,55 +89,50 @@ const ContactForm = ({ onSubmit }: ContactFormProps) => {
       setErrors({});
       onSubmit(formData);
       setFormData({ name: "", email: "", message: "" });
-
-      toast.success("Message sent!", {
-        description: "Thanks for reaching out. I'll get back to you soon.",
-        duration: 4000,
-      });
     } catch (error) {
-      console.error("Failed to send email:", error);
-
-      toast.error("Failed to send message", {
-        description: "Please try again or contact me directly.",
-        duration: 5000,
-      });
-
-      setErrors({ submit: "Failed to send message. Please try again." });
+      if ((error as Error).message !== "Validation failed") {
+        console.error("Failed to send email:", error);
+        toast.error("Failed to send message", {
+          description: "Please try again or contact me directly.",
+          duration: 5000,
+        });
+        setErrors({ submit: "Failed to send message. Please try again." });
+      }
+      throw error;
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const inputBase =
-    "w-full px-4 py-3.5 bg-transparent border rounded-xl text-foreground placeholder:text-muted-foreground transition-all duration-300 outline-none text-sm";
-
-  const getInputClass = (field: string) => {
-    if (errors[field]) return `${inputBase} border-red-400 dark:border-red-500`;
-    if (focusedField === field)
-      return `${inputBase} border-brand shadow-sm shadow-brand/10`;
-    return `${inputBase} border-border hover:border-muted-foreground/40`;
-  };
-
   return (
     <div>
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Name & Email row */}
+      <form
+        onSubmit={(e) => e.preventDefault()}
+        className="space-y-5"
+        noValidate
+      >
+        {/* Name & Email row with Liquid Glass inputs */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <label
+              htmlFor="contact-name"
+              className="text-xs font-medium opacity-70 uppercase tracking-wider mb-2 flex items-center gap-1.5"
+            >
               <User size={12} />
               Name
             </label>
-            <input
+            <GlassInput
+              id="contact-name"
               type="text"
               name="name"
+              size="lg"
+              start={<User size={15} className="opacity-60" />}
               value={formData.name}
-              onChange={handleInputChange}
-              onFocus={() => setFocusedField("name")}
-              onBlur={() => setFocusedField(null)}
-              className={getInputClass("name")}
+              onValueChange={(val) => updateField("name", val)}
               placeholder="Your name"
+              clearLabel="Clear name"
               disabled={isSubmitting}
+              className="w-full"
             />
             {errors.name && (
               <p className="text-red-500 text-xs mt-1.5">{errors.name}</p>
@@ -146,20 +140,25 @@ const ContactForm = ({ onSubmit }: ContactFormProps) => {
           </div>
 
           <div>
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <label
+              htmlFor="contact-email"
+              className="text-xs font-medium opacity-70 uppercase tracking-wider mb-2 flex items-center gap-1.5"
+            >
               <Mail size={12} />
               Email
             </label>
-            <input
+            <GlassInput
+              id="contact-email"
               type="email"
               name="email"
+              size="lg"
+              start={<Mail size={15} className="opacity-60" />}
               value={formData.email}
-              onChange={handleInputChange}
-              onFocus={() => setFocusedField("email")}
-              onBlur={() => setFocusedField(null)}
-              className={getInputClass("email")}
+              onValueChange={(val) => updateField("email", val)}
               placeholder="mail@example.com"
+              clearLabel="Clear email"
               disabled={isSubmitting}
+              className="w-full"
             />
             {errors.email && (
               <p className="text-red-500 text-xs mt-1.5">{errors.email}</p>
@@ -167,57 +166,64 @@ const ContactForm = ({ onSubmit }: ContactFormProps) => {
           </div>
         </div>
 
-        {/* Message */}
+        {/* Message field inside matching Liquid Glass frame */}
         <div>
-          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <label
+            htmlFor="contact-message"
+            className="text-xs font-medium opacity-70 uppercase tracking-wider mb-2 flex items-center gap-1.5"
+          >
             <MessageCircle size={12} />
             Message
           </label>
-          <textarea
-            name="message"
-            value={formData.message}
-            onChange={handleInputChange}
-            onFocus={() => setFocusedField("message")}
-            onBlur={() => setFocusedField(null)}
-            rows={5}
-            className={`${getInputClass("message")} resize-none`}
-            placeholder="Tell me about your project, idea, or just say hi..."
-            disabled={isSubmitting}
-          />
+          <GlassCard
+            tint={0.72}
+            blur={3.5}
+            className={`rounded-2xl p-0 ${
+              errors.message ? "ring-1 ring-red-500/70" : ""
+            }`}
+          >
+            <textarea
+              id="contact-message"
+              name="message"
+              value={formData.message}
+              onChange={(e) => updateField("message", e.target.value)}
+              rows={5}
+              maxLength={500}
+              className="w-full px-4 py-3.5 bg-transparent rounded-2xl text-sm placeholder:opacity-55 outline-none resize-none"
+              placeholder="Tell me about your project, idea, or just say hi..."
+              disabled={isSubmitting}
+            />
+          </GlassCard>
           <div className="flex justify-between items-center mt-1.5">
             {errors.message ? (
               <p className="text-red-500 text-xs">{errors.message}</p>
             ) : (
               <div />
             )}
-            <span className="text-[11px] font-mono text-muted-foreground">
+            <span className="text-[11px] font-mono opacity-60">
               {formData.message.length}/500
             </span>
           </div>
         </div>
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`w-full py-3.5 px-6 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all duration-300 ${
-            isSubmitting
-              ? "bg-muted text-muted-foreground cursor-not-allowed"
-              : "hue-cycle-submit text-white active:scale-[0.97] shadow-lg shadow-black/10"
-          }`}
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 size={16} className="animate-spin" />
-              Sending...
-            </>
-          ) : (
-            <>
-              <Send size={16} />
-              Send Message
-            </>
-          )}
-        </button>
+        {/* Liquid Glass Melting-Droplet Action Submit Button */}
+        <div className="pt-1 flex justify-end">
+          <GlassActionButton
+            aria-label="Send Message"
+            material="tinted"
+            size="lg"
+            className="bg-brand text-white"
+            pendingLabel="Sending"
+            successLabel="Message Sent"
+            errorLabel="Check Fields"
+            resetAfter={3000}
+            icon={<Send />}
+            onAction={sendEmailAction}
+            disabled={isSubmitting}
+          >
+            Send Message
+          </GlassActionButton>
+        </div>
       </form>
     </div>
   );

@@ -18,8 +18,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { socials, contactEmail, Social } from "@/data/socials";
-import { BorderBeam } from "../ui/borderBeam";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
+import { GlassCard } from "@/components/liquid-glass";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -86,92 +86,86 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="relative w-full py-20">
+    <section id="contact" className="relative w-full py-20 md:py-28 border-t border-border/50">
       <div
         ref={containerRef}
         className="container mx-auto px-4 md:px-6 max-w-5xl"
       >
         <ContactHeader />
 
-        {/* Connect cards — email + socials in one grid */}
+        {/* Connect cards — Liquid Glass email + socials grid */}
         <div className="contact-animate mb-12">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            {/* Email card — spans 2 cols on mobile, 1 on desktop */}
-            <button
-              onClick={handleCopyEmail}
-              className="group col-span-2 md:col-span-1 relative overflow-hidden rounded-xl border border-border bg-card p-4 text-left transition-all duration-300 hover:border-muted-foreground/40"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg border border-border flex items-center justify-center hue-cycle-text bg-muted group-hover:scale-110 transition-transform duration-300">
-                  <Mail size={18} />
-                </div>
-                {copied ? (
-                  <Check
-                    size={14}
-                    className="ml-auto text-green-500"
-                  />
-                ) : (
-                  <Copy
-                    size={14}
-                    className="ml-auto text-muted-foreground/50 group-hover:text-muted-foreground transition-colors duration-300"
-                  />
-                )}
-              </div>
-              <p className="text-sm font-semibold text-foreground mb-0.5">
-                Email
-              </p>
-              <p className="text-xs text-muted-foreground font-mono truncate">
-                {contactEmail}
-              </p>
-            </button>
-
-            {/* Social cards */}
-            {socials.map((social, i) => (
-              <Link
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:border-muted-foreground/40"
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
+            {/* Email card */}
+            <GlassCard className="col-span-2 md:col-span-1 rounded-2xl p-0 transition-transform duration-300 hover:-translate-y-0.5">
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="group w-full h-full p-4 text-left cursor-pointer"
               >
                 <div className="flex items-center gap-3 mb-3">
-                  <div
-                    className="w-9 h-9 rounded-lg border border-border flex items-center justify-center hue-cycle-text bg-muted group-hover:scale-110 transition-transform duration-300"
-                    style={{ animationDelay: `${(i + 1) * 1.2}s` }}
-                  >
-                    {socialIconMap[social.iconName]}
+                  <div className="w-9 h-9 rounded-xl border border-current/12 flex items-center justify-center text-brand bg-current/[0.05] group-hover:scale-110 transition-transform duration-300">
+                    <Mail size={18} />
                   </div>
-                  <ArrowUpRight
-                    size={14}
-                    className="ml-auto text-muted-foreground/50 group-hover:text-muted-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
-                  />
+                  {copied ? (
+                    <Check size={14} className="ml-auto text-green-500" />
+                  ) : (
+                    <Copy
+                      size={14}
+                      className="ml-auto opacity-45 group-hover:opacity-90 transition-opacity duration-300"
+                    />
+                  )}
                 </div>
-                <p className="text-sm font-semibold text-foreground mb-0.5">
-                  {social.name}
+                <p className="text-sm font-semibold mb-0.5">Email</p>
+                <p className="text-xs opacity-65 font-mono truncate">
+                  {contactEmail}
                 </p>
-                <p className="text-xs text-muted-foreground font-mono">
-                  {social.handle}
-                </p>
-              </Link>
+              </button>
+            </GlassCard>
+
+            {/* Social cards */}
+            {socials.map((social) => (
+              <GlassCard
+                key={social.name}
+                className="rounded-2xl p-0 transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                <Link
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block w-full h-full p-4"
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-9 h-9 rounded-xl border border-current/12 flex items-center justify-center text-brand bg-current/[0.05] group-hover:scale-110 transition-transform duration-300">
+                      {socialIconMap[social.iconName]}
+                    </div>
+                    <ArrowUpRight
+                      size={14}
+                      className="ml-auto opacity-45 group-hover:opacity-95 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
+                    />
+                  </div>
+                  <p className="text-sm font-semibold mb-0.5">{social.name}</p>
+                  <p className="text-xs opacity-65 font-mono truncate">
+                    {social.handle}
+                  </p>
+                </Link>
+              </GlassCard>
             ))}
           </div>
         </div>
 
-        {/* Form */}
+        {/* Liquid Glass Form Card */}
         <div className="contact-animate">
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 md:p-8 lg:p-10">
-            <BorderBeam duration={16} borderWidth={1} className="opacity-30" />
-
-            {/* Form label */}
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full hue-cycle-bg" />
-              <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
+          <GlassCard className="rounded-[28px] p-6 md:p-8 lg:p-10">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="w-2 h-2 rounded-full bg-brand" />
+              <span className="text-xs font-mono opacity-70 uppercase tracking-widest">
                 Send a message
               </span>
             </div>
 
             <ContactForm onSubmit={handleFormSubmit} />
-          </div>
+          </GlassCard>
         </div>
       </div>
     </section>

@@ -6,6 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MapPin, Clock, Mail } from "lucide-react";
 import { SparklesText } from "../ui/sparklesText";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
+import {
+  GlassButtonGroup,
+  GlassButtonGroupSeparator,
+  GlassButtonGroupText,
+} from "@/components/liquid-glass";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -47,7 +52,7 @@ const ContactHeader = () => {
     <div ref={containerRef} className="text-center mb-16 md:mb-20">
       {/* Breadcrumb */}
       <div className="contact-header-el flex items-center justify-center gap-2 mb-6">
-        <Mail size={16} className="hue-cycle-text" />
+        <Mail size={16} className="text-brand" />
         <span className="text-sm text-muted-foreground font-mono tracking-wider">
           ~/contact
         </span>
@@ -65,26 +70,36 @@ const ContactHeader = () => {
       </div>
 
       <p className="contact-header-el text-base md:text-lg leading-relaxed text-muted-foreground max-w-xl mx-auto mb-8">
-        Have an idea, a project, or just want to say hi? Drop me a message and I&apos;ll get back to you as soon as I can.
+        Have an idea, a project, or just want to say hi? Drop me a message and
+        I&apos;ll get back to you as soon as I can.
       </p>
 
-      {/* Quick info pills */}
-      <div className="contact-header-el flex flex-wrap gap-3 justify-center">
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card/50 text-sm text-muted-foreground">
-          <MapPin size={14} className="hue-cycle-text" />
-          Indonesia
-        </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card/50 text-sm text-muted-foreground">
-          <Clock size={14} className="hue-cycle-text" />
-          GMT+7
-        </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card/50 text-sm text-muted-foreground">
-          <div className="relative">
-            <div className="w-2 h-2 rounded-full bg-green-500" />
-            <div className="absolute inset-0 w-2 h-2 rounded-full bg-green-500 animate-ping opacity-40" />
-          </div>
-          Available for work
-        </div>
+      {/* Unified Liquid Glass quick-info pill */}
+      <div className="contact-header-el flex justify-center">
+        <GlassButtonGroup
+          material="clear"
+          size="md"
+          aria-label="Availability and location"
+          className="flex-wrap justify-center px-2 py-1"
+        >
+          <GlassButtonGroupText className="opacity-90 gap-1.5 text-xs sm:text-sm">
+            <MapPin size={14} className="text-brand" />
+            Indonesia
+          </GlassButtonGroupText>
+          <GlassButtonGroupSeparator />
+          <GlassButtonGroupText className="opacity-90 gap-1.5 text-xs sm:text-sm">
+            <Clock size={14} className="text-brand" />
+            GMT+7
+          </GlassButtonGroupText>
+          <GlassButtonGroupSeparator />
+          <GlassButtonGroupText className="opacity-90 gap-2 text-xs sm:text-sm">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-50" />
+              <span className="relative inline-flex size-2 rounded-full bg-green-500" />
+            </span>
+            Available for work
+          </GlassButtonGroupText>
+        </GlassButtonGroup>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import MagneticEffect from "../providers/magneticEffect";
+import { GlassButton } from "@/components/liquid-glass";
 
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -13,7 +13,7 @@ export default function ThemeToggle() {
 
   const isDark = resolvedTheme === "dark";
 
-  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>): void => {
+  const toggleTheme = (event: React.MouseEvent<HTMLElement>): void => {
     const next = isDark ? "light" : "dark";
 
     const prefersReducedMotion =
@@ -54,21 +54,20 @@ export default function ThemeToggle() {
   };
 
   return (
-    <MagneticEffect>
-      <button
-        aria-label="Toggle Theme"
-        type="button"
-        onClick={toggleTheme}
-        className="flex items-center justify-center w-10 h-10 rounded-full glass-container text-muted-foreground hover:text-brand transition-all duration-300 hover:scale-110 shadow-lg shadow-black/10 dark:shadow-black/20 group"
-      >
-        <span className="transition-transform duration-500 group-hover:rotate-180">
-          {mounted ? (
-            isDark ? <Sun size={16} /> : <Moon size={16} />
-          ) : (
-            <Moon size={16} />
-          )}
-        </span>
-      </button>
-    </MagneticEffect>
+    <GlassButton
+      aria-label="Toggle Theme"
+      material="clear"
+      pull={false}
+      onClick={toggleTheme}
+      className="size-10 p-0 rounded-full group"
+    >
+      <span className="inline-flex items-center justify-center transition-transform duration-500 group-hover:rotate-180">
+        {mounted ? (
+          isDark ? <Sun size={16} /> : <Moon size={16} />
+        ) : (
+          <Moon size={16} />
+        )}
+      </span>
+    </GlassButton>
   );
 }

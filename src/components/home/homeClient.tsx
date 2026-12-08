@@ -5,10 +5,10 @@ import { useState, useEffect } from "react";
 import { useIsomorphicLayoutEffect } from "motion/react";
 import Navbar from "@/components/navbar/navbar";
 import Hero from "@/components/hero/hero";
-import { AnimatedGridPattern } from "@/components/ui/animatedGridPattern";
-import { cn } from "@/lib/utils";
 import About from "@/components/about/about";
 import Project from "@/components/project/project";
+import Gallery from "@/components/gallery/gallery";
+import Experience from "@/components/experience/experience";
 import Contact from "@/components/contact/contact";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
@@ -39,7 +39,9 @@ export default function HomeClient() {
       setTimeout(() => {
         const el = document.querySelector(target);
         if (el) {
-          el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+          el.scrollIntoView({
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+          });
         }
       }, 500);
     }
@@ -47,21 +49,7 @@ export default function HomeClient() {
 
   return (
     <>
-      {loadingPreloader && (
-        <div className="relative w-full h-dvh bg-black flex items-center justify-center overflow-hidden">
-          <AnimatedGridPattern
-            numSquares={30}
-            maxOpacity={0.1}
-            duration={3}
-            repeatDelay={1}
-            className={cn(
-              "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]",
-              "inset-x-0 inset-y-[-30%] h-[200%] skew-y-12"
-            )}
-          />
-          <Preloader onComplete={handlePreloaderComplete} foodCount={3} />
-        </div>
-      )}
+      {loadingPreloader && <Preloader onComplete={handlePreloaderComplete} />}
       {!loadingPreloader && (
         <div className="h-full w-full bg-background">
           <Navbar />
@@ -72,6 +60,8 @@ export default function HomeClient() {
             <Hero />
             <About />
             <Project />
+            <Gallery />
+            <Experience />
             <Contact />
           </main>
         </div>

@@ -115,3 +115,21 @@ export const certificates: Certificate[] = [
     credential: "",
   },
 ];
+
+// Curated 10-item selection for the home page Visual Gallery (diverse issuers, no duplicates)
+const curatedGalleryImages = new Set([
+  "/assets/certificates/cert5.png",
+  "/assets/certificates/cert9.png",
+  "/assets/certificates/cert10.png",
+  "/assets/certificates/cert11.png",
+  "/assets/certificates/cert8.png",
+  "/assets/certificates/cert7.png",
+  "/assets/certificates/cert14.png",
+  "/assets/certificates/cert3.png",
+  "/assets/certificates/cert1.png",
+  "/assets/certificates/cert4.png",
+]);
+
+export const galleryCertificates: Certificate[] = certificates.filter((cert) =>
+  curatedGalleryImages.has(cert.image)
+);

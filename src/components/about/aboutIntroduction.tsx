@@ -9,6 +9,7 @@ import { SpinningText } from "../ui/spinningText";
 import confetti from "canvas-confetti";
 import AboutHeader from "./aboutHeader";
 import { User } from "lucide-react";
+import { GlassBadge, GlassCard } from "@/components/liquid-glass";
 
 const AboutIntroduction = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ const AboutIntroduction = () => {
       <AboutHeader 
         text="About Me" 
         breadcrumbText="~/about" 
-        breadcrumbIcon={<User size={16} className="hue-cycle-text" />} 
+        breadcrumbIcon={<User size={16} className="text-brand" />} 
       />
       <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8 pb-10">
         <div className="space-y-8">
@@ -69,9 +70,14 @@ const AboutIntroduction = () => {
               </div>
             </BoxReveal>
             <BoxReveal>
-              <blockquote className="border-l-2 md:border-l-4 border-brand pl-3 md:pl-4 italic text-sm lg:text-base text-muted-foreground bg-muted/50 p-1 md:p-2 lg:p-3 rounded-r-lg leading-relaxed">
-                {'"Leveraging AI as a professional tool, not a replacement."'}
-              </blockquote>
+              <GlassCard className="relative rounded-2xl p-4 md:p-5 border-l-4 border-l-brand">
+                <blockquote className="italic text-sm lg:text-base text-muted-foreground leading-relaxed">
+                  {'"Leveraging AI as a professional tool, not a replacement."'}
+                </blockquote>
+                <GlassBadge className="absolute -top-2.5 right-4 w-20 bg-brand text-white">
+                  Web3
+                </GlassBadge>
+              </GlassCard>
             </BoxReveal>
           </div>
         </div>

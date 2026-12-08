@@ -8,6 +8,7 @@ import { SparklesText } from "@/components/ui/sparklesText";
 import CertificateGrid from "@/components/certificates/certificateGrid";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 import Navbar from "@/components/navbar/navbar";
+import { GlassButton } from "@/components/liquid-glass";
 
 export default function CertificatesPageClient() {
   const headerRef = useRef<HTMLDivElement>(null);
@@ -43,16 +44,15 @@ export default function CertificatesPageClient() {
       <main className="container mx-auto px-4 md:px-6 max-w-5xl pt-24 pb-20">
         <div ref={headerRef}>
           <div className="cert-page-el mb-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-brand transition-colors duration-300 group"
+            <GlassButton
+              asChild
+              material="clear"
+              size="sm"
+              icon={<ArrowLeft />}
+              iconPosition="start"
             >
-              <ArrowLeft
-                size={16}
-                className="group-hover:-translate-x-1 transition-transform duration-300"
-              />
-              Back to Home
-            </Link>
+              <Link href="/">Back to Home</Link>
+            </GlassButton>
           </div>
 
           <div className="cert-page-el flex items-center gap-2.5 mb-5">

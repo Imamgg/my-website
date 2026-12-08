@@ -2,16 +2,17 @@
 
 import AboutBackground from "./aboutBackground";
 import AboutIntroduction from "./aboutIntroduction";
-import { Experience } from "./experience";
 
 const About = () => {
   return (
-    <section id="about" className="relative w-full overflow-x-hidden">
+    <section
+      id="about"
+      className="relative w-full overflow-x-hidden py-12 md:py-20"
+    >
       <AboutBackground />
       <div className="mx-auto relative z-10 flex flex-col">
         <AboutIntroduction />
       </div>
-      <Experience />
     </section>
   );
 };

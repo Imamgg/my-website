@@ -1,11 +1,11 @@
 import NavHome from "./navHome";
-import NavSidebar from "./navSidebar";
+import MotionLiquidDock from "./motionLiquidDock";
 
 const Navbar = () => {
   return (
-    <nav className="pointer-events-none fixed z-[999] h-full w-full">
+    <nav className="pointer-events-none fixed inset-0 z-[999]">
       <NavHome />
-      <NavSidebar />
+      <MotionLiquidDock />
     </nav>
   );
 };

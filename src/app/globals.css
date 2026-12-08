@@ -47,13 +47,8 @@
   --animate-orbit: orbit calc(var(--duration) * 1s) linear infinite;
   --animate-pulse-slow: pulse-slow 3s ease-in-out infinite;
   --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s) infinite;
-  --animate-border-beam: border-beam calc(var(--duration) * 1s) infinite linear;
-  --animate-marquee: marquee var(--duration) infinite linear;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
-  --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
 
   @keyframes pulse-slow {
-
     0%,
     100% {
       transform: scale(1);
@@ -67,7 +62,6 @@
   }
 
   @keyframes ripple {
-
     0%,
     100% {
       transform: translate(-50%, -50%) scale(1);
@@ -80,71 +74,15 @@
 
   @keyframes orbit {
     0% {
-      transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+      transform: rotate(calc(var(--angle) * 1deg))
+        translateY(calc(var(--radius) * 1px))
+        rotate(calc(var(--angle) * -1deg));
     }
 
     100% {
-      transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
-    }
-  }
-
-  @keyframes border-beam {
-    100% {
-      offset-distance: 100%;
-    }
-  }
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-
-    to {
-      transform: translateX(calc(-100% - var(--gap)));
-    }
-  }
-
-  @keyframes marquee-vertical {
-    from {
-      transform: translateY(0);
-    }
-
-    to {
-      transform: translateY(calc(-100% - var(--gap)));
-    }
-  }
-
-  @keyframes scroll {
-    to {
-      transform: translate(calc(-50% - 0.5rem));
-    }
-  }
-
-  --animate-shine: shine var(--duration) infinite linear;
-
-  @keyframes shine {
-    0% {
-      background-position: 0% 0%;
-    }
-
-    50% {
-      background-position: 100% 100%;
-    }
-
-    to {
-      background-position: 0% 0%;
-    }
-  }
-
-  --animate-grid: grid 15s linear infinite;
-
-  @keyframes grid {
-    0% {
-      transform: translateY(-50%);
-    }
-
-    100% {
-      transform: translateY(0);
+      transform: rotate(calc(var(--angle) * 1deg + 360deg))
+        translateY(calc(var(--radius) * 1px))
+        rotate(calc((var(--angle) * -1deg) - 360deg));
     }
   }
 }
@@ -225,6 +163,8 @@
 /* === View Transition: Dark Mode Diamond Reveal === */
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
+  text-underline-offset: 0.2em;
 }
 
 html.dark {
@@ -272,21 +212,10 @@ html[data-theme-anim="1"]::view-transition-new(root) {
   }
 }
 
-/* === Browser surfaces (craft-floor) === */
+/* === Browser surfaces === */
 ::selection {
   background: oklch(0.488 0.243 264.376 / 0.28);
   color: var(--foreground);
-}
-
-:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-  border-radius: 0.375rem;
-}
-
-html {
-  scroll-behavior: smooth;
-  text-underline-offset: 0.2em;
 }
 
 @layer base {
@@ -294,11 +223,17 @@ html {
     @apply border-border outline-ring/50;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 0.375rem;
+  }
+
   body {
     @apply bg-gradient-to-br from-background via-background to-muted text-foreground;
   }
 
-  /* Custom scrollbar — theme-aware, contrast on both themes */
+  /* Custom scrollbar — theme-aware */
   ::-webkit-scrollbar {
     width: 10px;
   }
@@ -318,283 +253,36 @@ html {
   }
 }
 
-/* === SpotlightCard (React Bits) === */
-.card-spotlight {
-  position: relative;
-  border-radius: 1rem;
+/* === Liquid Gallery Caption Reveal === */
+.gallery-caption-enter {
+  animation: gallery-caption-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gallery-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === Native Modal Dialog (Modern Web Guidance) === */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
   overflow: hidden;
-  --mouse-x: 50%;
-  --mouse-y: 50%;
-  --spotlight-color: rgba(255, 255, 255, 0.05);
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.card-spotlight::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(
-    600px circle at var(--mouse-x) var(--mouse-y),
-    var(--spotlight-color),
-    transparent 40%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.card-spotlight:hover::before,
-.card-spotlight:focus-within::before {
-  opacity: 1;
-}
-
-.electric-border {
-  --electric-light-color: oklch(from var(--electric-border-color) l c h);
-  position: relative;
-  border-radius: inherit;
-  overflow: visible;
-  isolation: isolate;
-}
-
-.eb-canvas-container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.eb-canvas {
-  display: block;
-}
-
-.eb-content {
-  position: relative;
-  border-radius: inherit;
-  z-index: 1;
-}
-
-.eb-layers {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.eb-glow-1,
-.eb-glow-2,
-.eb-background-glow {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-sizing: border-box;
-}
-
-.eb-glow-1 {
-  border: 2px solid oklch(from var(--electric-border-color) l c h / 0.6);
-  filter: blur(1px);
-}
-
-.eb-glow-2 {
-  border: 2px solid var(--electric-light-color);
-  filter: blur(4px);
-}
-
-.eb-background-glow {
-  z-index: -1;
-  transform: scale(1.1);
-  filter: blur(32px);
-  opacity: 0.3;
-  background: linear-gradient(-30deg, var(--electric-light-color), transparent, var(--electric-border-color));
-}
-
-.glass-container {
-  background: color-mix(in oklch, var(--card) 65%, transparent);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid var(--border);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.03);
-}
-
-.dark .glass-container {
-  background: color-mix(in oklch, var(--card) 75%, transparent);
-  border-color: var(--border);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-}
-
-.glass-tooltip {
-  background: color-mix(in oklch, var(--card) 90%, transparent);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border: 1px solid var(--border);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  color: #27272a;
-}
-
-.dark .glass-tooltip {
-  background: color-mix(in oklch, var(--card) 92%, transparent);
-  border-color: var(--border);
-  color: #e4e4e7;
-}
-
-@property --border-beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --border-beam-hue {
-  syntax: "<number>";
-  initial-value: 0;
-  inherits: false;
-}
-
-@property --hue-cycle {
-  syntax: "<number>";
-  initial-value: 0;
-  inherits: false;
-}
-
-.hue-cycle-text {
-  color: hsl(var(--hue-cycle), 75%, 45%);
-  animation: hue-cycle 6s linear infinite;
-}
-
-.dark .hue-cycle-text {
-  color: hsl(var(--hue-cycle), 70%, 60%);
-}
-
-@keyframes hue-cycle {
-  from {
-    --hue-cycle: 0;
-  }
-
-  to {
-    --hue-cycle: 360;
-  }
-}
-
-.hue-cycle-bg {
-  background-color: hsl(var(--hue-cycle), 75%, 50%);
-  animation: hue-cycle 6s linear infinite;
-}
-
-.dark .hue-cycle-bg {
-  background-color: hsl(var(--hue-cycle), 70%, 55%);
-}
-
-.hue-cycle-submit {
-  background: linear-gradient(135deg,
-      hsl(var(--hue-cycle), 75%, 48%),
-      hsl(calc(var(--hue-cycle) + 40), 75%, 52%));
-  animation: hue-cycle 6s linear infinite;
-  transition: transform 0.2s, box-shadow 0.3s;
-}
-
-.dark .hue-cycle-submit {
-  background: linear-gradient(135deg,
-      hsl(var(--hue-cycle), 65%, 50%),
-      hsl(calc(var(--hue-cycle) + 40), 65%, 55%));
-}
-
-.hue-cycle-submit:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 8px 24px hsla(var(--hue-cycle), 70%, 50%, 0.25),
-    0 2px 8px hsla(var(--hue-cycle), 70%, 50%, 0.15);
-}
-
-.project-detail-enter {
-  animation: project-fade-in 0.5s ease-out;
-}
-
-@keyframes project-fade-in {
-  from {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.project-tag-enter {
-  animation: project-tag-pop 0.4s ease-out both;
-}
-
-@keyframes project-tag-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.8) translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.border-beam-effect {
-  border-width: var(--border-beam-width, 1.5px);
-  border-style: solid;
-  border-color: transparent;
-  -webkit-mask:
-    linear-gradient(#fff 0 0) padding-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  background-image: conic-gradient(from var(--border-beam-angle),
-      transparent 0%,
-      hsl(var(--border-beam-hue), 80%, 50%) 5%,
-      hsl(calc(var(--border-beam-hue) + 60), 80%, 55%) 15%,
-      transparent 25%);
-  background-origin: border-box;
-  background-clip: border-box;
-  animation:
-    border-beam-spin var(--border-beam-duration, 8s) linear infinite,
-    border-beam-hue-shift 6s linear infinite;
-  animation-delay: var(--border-beam-delay, 0s);
-}
-
-@keyframes border-beam-spin {
-  from {
-    --border-beam-angle: 0deg;
-  }
-
-  to {
-    --border-beam-angle: 360deg;
-  }
-}
-
-@keyframes border-beam-hue-shift {
-  from {
-    --border-beam-hue: 0;
-  }
-
-  to {
-    --border-beam-hue: 360;
-  }
-}
-
-/* === Reduced motion (animate.md) ===
-   Fewer and gentler, not zero: keep opacity/color feedback,
-   remove spatial movement, looping decoration, and smooth scroll. */
+/* === Reduced motion === */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -611,22 +299,7 @@ html {
   .animate-orbit,
   .animate-ripple,
   .animate-pulse-slow,
-  .animate-marquee,
-  .animate-marquee-vertical,
-  .animate-scroll,
-  .animate-shine,
-  .animate-grid,
-  .animate-border-beam,
-  .hue-cycle-text,
-  .hue-cycle-bg,
-  .hue-cycle-submit,
-  .border-beam-effect,
-  .project-detail-enter,
-  .project-tag-enter {
+  .gallery-caption-enter {
     animation: none !important;
-  }
-
-  .card-spotlight::before {
-    transition: none;
   }
 }
