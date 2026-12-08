@@ -1,6 +1,5 @@
 "use client";
 
-import { Ripple } from "../ui/ripple";
 import { HeroContent } from "./heroContent";
 
 const Hero = () => {
@@ -19,10 +18,8 @@ const Hero = () => {
         profileImageSrc="/Profile.jpg"
         profileImageAlt="Imam Syafii"
       />
-      <Ripple />
     </section>
   );
 };
 
 export default Hero;
-
